@@ -111,14 +111,43 @@ Track setup progress directly in this document:
 - [ ] Verify USB 3.0 UASP driver (`lsusb -t`) and drive recognition (`lsblk`)
 - [ ] Install `omv-extras` and enable the **`openmediavault-flashmemory`** plugin *(protects the microSD card from excessive log/metric writes)*
 - [ ] Wipe and format both drives with **`ext4`** and mount them in **Storage → File Systems**
-- [ ] Create dedicated non-root user(s), Shared Folders, and **SMB/CIFS** shares for LAN devices
+- [ ] Configure drive power management (**APM / spindown** 30–60 min, or `hd-idle` if USB bridge ignores `hdparm`) and set S.M.A.R.T. power mode to `Standby`
+- [ ] Create dedicated non-root user(s), configure **per-user GB quotas** (`ext4` quotas in OMV), Shared Folders, and **SMB/CIFS** shares (with optional Time Machine support)
 - [ ] Enable **S.M.A.R.T.** monitoring and schedule periodic short/extended self-tests
-- [ ] Configure scheduled **`rsync`** backup job from Disk 1 to Disk 2 *(if using Option A)*
-- [ ] Optional: Enable SSH (key-based authentication only) and `openmediavault-compose` (Docker)
+- [ ] Configure scheduled **`rsync`** mirror job from Disk 1 to Disk 2 *(RAID 1-like redundancy safe for USB + SMR)*
+- [ ] Set up secure remote access via **Tailscale** or **WireGuard** VPN *(no router port forwarding)*
+- [ ] Set up convenient client access (macOS Finder, Windows, iPhone Files/Infuse/VLC)
+- [ ] Set up automated iPhone gallery & file sync (**Immich** via `openmediavault-compose` with ML disabled/offloaded for 4 GB RAM, or **PhotoSync** over SMB; optionally **Syncthing** for folders)
 
 ---
 
-## 6. Maintenance & Diagnostic Commands
+## 6. Planned Features & Roadmap
+
+Target configuration goals and implementation notes for this server:
+
+1. **Drive Power Management & Sleep (`Spindown`):**
+   - Configure **Storage → Disks → Edit** (APM + spindown timeout of **30–60 minutes**) to balance power savings against mechanical wear from frequent spin-ups.
+   - If the SATA-to-USB bridge ignores `hdparm` commands, use **`hd-idle`** (SCSI `START STOP UNIT` commands).
+   - Set S.M.A.R.T. checks to **`Standby`** power mode so monitoring does not wake sleeping drives.
+2. **RAID 1-Like Redundancy (`ext4` + Scheduled `rsync`):**
+   - Because OMV blocks `mdadm` RAID over USB and `WD40EFAX` drives use **SMR**, use two independent `ext4` drives with scheduled nightly **`rsync`** mirroring from Disk 1 to Disk 2 (Disk 2 stays spun down between syncs and avoids SMR rebuild hazards).
+3. **Secure Remote Access:**
+   - Use **Tailscale** (zero port forwarding, works behind CGNAT) or **WireGuard** VPN instead of exposing OMV Web UI or SMB ports to the internet.
+4. **Users & Storage Quotas:**
+   - Create separate user accounts in **Users → Users** and enforce per-user GiB/TiB limits via **Storage → File Systems → Quota** (natively supported on `ext4` for SMB access).
+   - For containerized cloud apps (e.g., Immich/Nextcloud) that write files under one service account, manage per-user quotas inside the app's admin panel.
+5. **Convenient Client Access (Laptop & Smartphone):**
+   - **macOS:** Finder (`Cmd + K`) → `smb://192.168.2.116` (+ optional Time Machine backup target).
+   - **Windows:** Map network drive `\\192.168.2.116`.
+   - **iPhone:** Built-in **Files** app (`Connect to Server` → `smb://192.168.2.116`), plus **VLC** or **Infuse** for direct media streaming.
+6. **Automated Photo & File Sync (iPhone Gallery):**
+   - **Immich** (via Docker / `openmediavault-compose`) for a self-hosted Google Photos / iCloud-style timeline with background iOS sync and per-user quotas *(disable heavy local ML container or offload it to a PC to fit comfortably within 4 GB RAM)*;
+   - Or **PhotoSync (iOS)** pushing directly to an SMB share on Wi-Fi without extra server containers;
+   - Optionally **Syncthing** for cross-device folder synchronization.
+
+---
+
+## 7. Maintenance & Diagnostic Commands
 
 Run via SSH on the Raspberry Pi when troubleshooting or verifying hardware state:
 
