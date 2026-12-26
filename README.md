@@ -15,8 +15,8 @@ Documentation for a home NAS (Network Attached Storage) built on a **Raspberry P
 flowchart LR
     Clients["Client Devices<br/>(PC / macOS / Mobile)"] <-->|"SMB/CIFS & Web UI<br/>192.168.2.x"| Router["Home Router<br/>(DHCP Reservation)"]
     Router <-->|"Gigabit Ethernet"| RPi["Raspberry Pi 4 Model B Rev 1.2<br/>4 GB RAM · OpenMediaVault<br/>IP: 192.168.2.116"]
-    RPi <-->|"USB 3.0 + SATA Adapter<br/>(External 12V PSU)"| Disk1["HDD 1: WD40EFAX-68JH4N1<br/>4 TB WD Red (SMR)"]
-    RPi <-->|"USB 3.0 + SATA Adapter<br/>(External 12V PSU)"| Disk2["HDD 2: WD40EFAX-68JH4N1<br/>4 TB WD Red (SMR)"]
+    RPi <-->|"USB 3.0 + SATA Adapter<br/>(Case PSU 12V/5V)"| Disk1["HDD 1: WD40EFAX-68JH4N1<br/>4 TB WD Red (SMR)"]
+    RPi <-->|"USB 3.0 + SATA Adapter<br/>(Case PSU 12V/5V)"| Disk2["HDD 2: WD40EFAX-68JH4N1<br/>4 TB WD Red (SMR)"]
 ```
 
 ---
@@ -75,13 +75,11 @@ The identifier `EFAX-68JH4N1` corresponds to the **Western Digital WD Red (`WD40
 
 ---
 
-### 3.3. SATA-to-USB Connection & Power Notes
+### 3.3. SATA-to-USB Connection & Integrated Power Supply
 
-> [!IMPORTANT]
-> **External 12V Power Required:** Both `WD40EFAX-68JH4N1` drives are **3.5-inch** HDDs that require both **12V and 5V** power. The Raspberry Pi's USB ports supply only 5V (with a shared ~1.2A current budget across all USB ports). Each SATA-to-USB adapter, enclosure, or dual-bay dock **must** use its own external 12V power adapter.
-
-- Connect the SATA-to-USB adapter(s) to the **blue USB 3.0 ports** on the Raspberry Pi 4 for full throughput.
-- Check that the USB-SATA bridge chipset supports **UASP** (USB Attached SCSI Protocol) under Linux without SMART/spin-down issues (`lsusb -t` should show `Driver=uas`).
+- **Integrated Case PSU:** The server enclosure includes a built-in power supply with pre-routed internal power cables feeding the system and drives. Because both `WD40EFAX-68JH4N1` drives are **3.5-inch** HDDs requiring **12V + 5V** (which Raspberry Pi USB ports cannot supply on their own), powering them directly from the case's internal PSU solves the 12V power requirement cleanly.
+- **USB 3.0 Ports:** Connect the SATA-to-USB adapter(s) to the **blue USB 3.0 ports** on the Raspberry Pi 4 for full throughput.
+- **UASP Support:** Verify that the USB-SATA bridge chipset supports **UASP** (USB Attached SCSI Protocol) under Linux without S.M.A.R.T. or spin-down issues (`lsusb -t` should show `Driver=uas`).
 
 ---
 
@@ -105,7 +103,7 @@ Before finalizing the disk configuration in OpenMediaVault, keep two hardware co
 
 Track setup progress directly in this document:
 
-- [x] Assemble Raspberry Pi 4 Model B Rev 1.2 (4 GB) + 2 × `WD40EFAX-68JH4N1` via USB-SATA
+- [x] Assemble Raspberry Pi 4 Model B Rev 1.2 (4 GB) + 2 × `WD40EFAX-68JH4N1` in server case with integrated PSU and pre-routed power wiring
 - [x] Install OpenMediaVault and verify Web UI access at `http://192.168.2.116`
 - [x] Save Web UI credentials in Bitwarden
 - [x] Initial experiments with Shared Folders / network shares
