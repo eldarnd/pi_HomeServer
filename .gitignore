@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Obsidian local vault config & workspace state
+.obsidian/
+.trash/
+
+# Secrets & environment files (never commit credentials)
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*credentials*
+
+# Editors / temporary files
+*.swp
+*.swo
+*~
